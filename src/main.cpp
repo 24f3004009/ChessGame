@@ -1,21 +1,21 @@
-#include <SFML/Graphics.hpp>
+#include "Game.hpp"
 
-int main()
+#include <exception>
+#include <filesystem>
+#include <iostream>
+
+int main(int argc, char** argv)
 {
-	sf::RenderWindow window( sf::VideoMode( { 200, 200 } ), "SFML works!" );
-	sf::CircleShape shape( 100.f );
-	shape.setFillColor( sf::Color::Green );
-
-	while ( window.isOpen() )
-	{
-		while ( const std::optional event = window.pollEvent() )
-		{
-			if ( event->is<sf::Event::Closed>() )
-				window.close();
-		}
-
-		window.clear();
-		window.draw( shape );
-		window.display();
-	}
+    try
+    {
+        const auto directory = argc ? std::filesystem::absolute(argv[0]).parent_path()
+                                    : std::filesystem::current_path();
+        chess::Game game(directory / "assets");
+        game.run();
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "Could not start Chess: " << error.what() << '\n';
+        return 1;
+    }
 }
